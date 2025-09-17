@@ -27,10 +27,6 @@ void DodgeOverlayPlugin::onLoad() {
     m_dodgeDeadzone = gameWrapper->GetSettings().GetGamepadSettings().DodgeInputThreshold;
     m_configurationFilePath = gameWrapper->GetBakkesModPath() / m_configurationFilePath;
 
-    if(std::ifstream(m_configurationFilePath)) {
-        cvarManager->loadCfg(m_configurationFilePath.string());
-    }
-
 #pragma region register cvars
 #pragma region dodgeoverlayWinXPos
     CVarWrapper tempCvar = cvarManager->getCvar("dodgeoverlayWinXPos");
@@ -46,7 +42,7 @@ void DodgeOverlayPlugin::onLoad() {
 #pragma endregion
 #pragma region dodgeoverlayWinYPos
     if((tempCvar = cvarManager->getCvar("dodgeoverlayWinYPos")).IsNull()) {
-        tempCvar = cvarManager->registerCvar("dodgeOverlayWinYPos", "0.0");
+        tempCvar = cvarManager->registerCvar("dodgeoverlayWinYPos", "0.0");
     }
     tempCvar.addOnValueChanged(
         [this](std::string old, CVarWrapper now) {
@@ -158,6 +154,10 @@ void DodgeOverlayPlugin::onLoad() {
     m_localCvars.insert({tempCvar.getCVarName(), tempCvar});
 #pragma endregion
 #pragma endregion
+
+    if (std::ifstream(m_configurationFilePath)) {
+        cvarManager->loadCfg(m_configurationFilePath.string());
+    }
 
     //TODO: try HookEvent<T*>
     gameWrapper->HookEvent("Function TAGame.PlayerInput_TA.PlayerInput",
